@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tonecheck · Contrast lab</title>
+<style>
+body{background:#eeeee9;color:#202225;font:16px system-ui;margin:6vh auto;padding:0 5%;max-width:880px}
+header,section,label,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header,footer{padding:22px 0;font:600 14px monospace}
+article{border-radius:24px;padding:7%;overflow-wrap:anywhere}
+h1{font:normal clamp(48px,10vw,112px)/1 Georgia;margin:5% 0;letter-spacing:-.05em}
+section{padding:24px 0;border-bottom:1px solid #bbb}
+input,button{cursor:pointer;border:1px solid #aaa;border-radius:10px;background:white;padding:6px;height:44px}
+button{padding:0 20px;font:inherit}
+output{font:bold 30px monospace}
+</style>
+<header><strong>◐ TONECHECK</strong> WCAG 2.2 / TEXT</header>
+<article><b>01 &nbsp; / &nbsp; LIVE SAMPLE</b><h1 contenteditable="true">After the rain</h1><p>Click the headline to try your own type sample.</p></article>
+<section>
+<label>Ink <input type="color" value="#21284a"><code></code></label>
+<button>⇄ Swap</button>
+<label>Paper <input type="color" value="#e2faa1"><code></code></label>
+</section>
+<footer aria-live="polite"><output></output><span></span><span></span></footer>
+<script type="module">
+import { contrast, grade } from './contrast.mjs'
+const [ink, paper] = document.querySelectorAll('input')
+function render() {
+  const a = ink.value, b = paper.value
+  Object.assign(document.querySelector('article').style, {color:a, background:b})
+  for (const input of [ink, paper]) input.nextElementSibling.textContent = input.value
+  document.querySelector('output').textContent = contrast(a,b).toFixed(2) + ':1'
+  const [normal, large] = document.querySelectorAll('footer span')
+  normal.textContent = 'Normal · ' + grade(a,b)
+  large.textContent = 'Large · ' + grade(a,b,true)
+}
+ink.oninput = paper.oninput = render
+document.querySelector('button').onclick = () => {
+  const old = ink.value
+  ink.value = paper.value
+  paper.value = old
+  render()
+}
+render()
+</script>
+</html>
